@@ -1,5 +1,5 @@
 {
-    "extends": "@jubstaaa/config/tsconfig/node",
+    "extends": "@jubstaa/config/tsconfig/node",
     "compilerOptions": {
         "types": ["@cloudflare/workers-types", "node"]
     },
