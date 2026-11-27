@@ -21,7 +21,7 @@
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.4.11",
         "@cloudflare/workers-types": "^5.20261023.1",
-        "@jubstaaa/config": "github:Jubstaaa/configs#3c96d2f709c61da12e7229e0086e763c02b2ece5",
+        "@jubstaa/config": "^1.6.0",
         "@types/node": "^26.6.11",
         "@typescript-eslint/eslint-plugin": "^8.57.1",
         "@typescript-eslint/parser": "^8.57.1",
