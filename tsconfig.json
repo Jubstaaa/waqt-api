@@ -1,11 +1,7 @@
 {
+    "extends": "@jubstaaa/config/tsconfig/node",
     "compilerOptions": {
-        "target": "ESNext",
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "strict": true,
-        "skipLibCheck": true,
-        "types": ["@cloudflare/workers-types"]
+        "types": ["@cloudflare/workers-types", "node"]
     },
     "exclude": ["node_modules", "test"]
 }

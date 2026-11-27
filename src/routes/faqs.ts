@@ -1,18 +1,27 @@
-import { createRoute, z, OpenAPIHono } from '@hono/zod-openapi'
-import { eq, and, asc, count } from 'drizzle-orm'
-import { defaultHook, PaginationQuerySchema, LanguageHeaderSchema, paginatedResponse, paginate } from '../lib/openapi'
+import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
+import { and, asc, count, eq } from 'drizzle-orm'
+
 import { db } from '../lib/db'
+import {
+    defaultHook,
+    LanguageHeaderSchema,
+    paginate,
+    paginatedResponse,
+    PaginationQuerySchema,
+} from '../lib/openapi'
 import { faqs as faqsTable, faqTranslations } from '../lib/schema'
 
-const FaqItemSchema = z.object({
-    id: z.string().uuid(),
-    order: z.number(),
-    question: z.string(),
-    answer: z.string(),
-    language: z.string(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-}).openapi('FaqItem')
+const FaqItemSchema = z
+    .object({
+        answer: z.string(),
+        createdAt: z.string(),
+        id: z.uuid(),
+        language: z.string(),
+        order: z.number(),
+        question: z.string(),
+        updatedAt: z.string(),
+    })
+    .openapi('FaqItem')
 
 const faqs = new OpenAPIHono({ defaultHook })
 
@@ -20,55 +29,77 @@ faqs.openapi(
     createRoute({
         method: 'get',
         path: '/',
-        tags: ['FAQs'],
-        summary: 'List FAQs',
         request: {
-            query: PaginationQuerySchema,
             headers: LanguageHeaderSchema,
+            query: PaginationQuerySchema,
         },
         responses: {
             200: {
+                content: {
+                    'application/json': {
+                        schema: paginatedResponse(FaqItemSchema),
+                    },
+                },
                 description: 'FAQs fetched successfully',
-                content: { 'application/json': { schema: paginatedResponse(FaqItemSchema) } },
             },
         },
+        summary: 'List FAQs',
+        tags: ['FAQs'],
     }),
-    async (c) => {
+    async c => {
         const { pageIndex, pageSize } = c.req.valid('query')
         const lang = c.get('language')
 
-        const [items, [{ total }]] = await Promise.all([
-            db.select({
-                id: faqsTable.id,
-                order: faqsTable.order,
-                question: faqTranslations.question,
-                answer: faqTranslations.answer,
-                language: faqTranslations.language,
-                createdAt: faqsTable.createdAt,
-                updatedAt: faqsTable.updatedAt,
-            })
+        const [items, totals] = await Promise.all([
+            db
+                .select({
+                    answer: faqTranslations.answer,
+                    createdAt: faqsTable.createdAt,
+                    id: faqsTable.id,
+                    language: faqTranslations.language,
+                    order: faqsTable.order,
+                    question: faqTranslations.question,
+                    updatedAt: faqsTable.updatedAt,
+                })
                 .from(faqsTable)
-                .innerJoin(faqTranslations, eq(faqTranslations.faqId, faqsTable.id))
-                .where(and(eq(faqsTable.isActive, 1), eq(faqTranslations.language, lang)))
+                .innerJoin(
+                    faqTranslations,
+                    eq(faqTranslations.faqId, faqsTable.id)
+                )
+                .where(
+                    and(
+                        eq(faqsTable.isActive, 1),
+                        eq(faqTranslations.language, lang)
+                    )
+                )
                 .orderBy(asc(faqsTable.order))
                 .limit(pageSize)
                 .offset((pageIndex - 1) * pageSize),
-            db.select({ total: count() })
+            db
+                .select({ total: count() })
                 .from(faqsTable)
-                .innerJoin(faqTranslations, eq(faqTranslations.faqId, faqsTable.id))
-                .where(and(eq(faqsTable.isActive, 1), eq(faqTranslations.language, lang))),
+                .innerJoin(
+                    faqTranslations,
+                    eq(faqTranslations.faqId, faqsTable.id)
+                )
+                .where(
+                    and(
+                        eq(faqsTable.isActive, 1),
+                        eq(faqTranslations.language, lang)
+                    )
+                ),
         ])
 
         return c.json({
-            message: 'FAQs fetched successfully',
             data: {
-                ...paginate(pageIndex, pageSize, total),
+                ...paginate(pageIndex, pageSize, totals[0]?.total ?? 0),
                 items,
                 requestedLanguage: lang,
                 returnedLanguage: lang,
             },
+            message: 'FAQs fetched successfully',
         })
-    },
+    }
 )
 
 export default faqs

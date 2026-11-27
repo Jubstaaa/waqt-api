@@ -1,67 +1,70 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const faqs = sqliteTable('faqs', {
-    id: text('id').primaryKey(),
-    order: integer('order').notNull(),
-    isActive: integer('is_active').notNull(),
     createdAt: text('created_at').notNull(),
+    id: text('id').primaryKey(),
+    isActive: integer('is_active').notNull(),
+    order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
 
 export const faqTranslations = sqliteTable('faq_translations', {
-    faqId: text('faq_id').notNull(),
-    question: text('question').notNull(),
     answer: text('answer').notNull(),
+    faqId: text('faq_id').notNull(),
     language: text('language').notNull(),
+    question: text('question').notNull(),
 })
 
 export const stories = sqliteTable('stories', {
+    contentImageUrl: text('content_image_url'),
+    coverImageUrl: text('cover_image_url'),
+    createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
+    isActive: integer('is_active').notNull(),
     order: integer('order').notNull(),
     type: integer('type').notNull(),
-    coverImageUrl: text('cover_image_url'),
-    contentImageUrl: text('content_image_url'),
-    isActive: integer('is_active').notNull(),
-    createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
 
 export const storyTranslations = sqliteTable('story_translations', {
-    storyId: text('story_id').notNull(),
-    title: text('title').notNull(),
     description: text('description').notNull(),
     language: text('language').notNull(),
+    storyId: text('story_id').notNull(),
+    title: text('title').notNull(),
 })
 
 export const religiousStories = sqliteTable('religious_stories', {
+    createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
-    order: integer('order').notNull(),
     imageUrl: text('image_url'),
     isActive: integer('is_active').notNull(),
-    createdAt: text('created_at').notNull(),
+    order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
 
-export const religiousStoryTranslations = sqliteTable('religious_story_translations', {
-    storyId: text('story_id').notNull(),
-    title: text('title').notNull(),
-    description: text('description').notNull(),
-    content: text('content').notNull(),
-    mediaUrl: text('media_url'),
-    language: text('language').notNull(),
-})
+export const religiousStoryTranslations = sqliteTable(
+    'religious_story_translations',
+    {
+        content: text('content').notNull(),
+        description: text('description').notNull(),
+        language: text('language').notNull(),
+        mediaUrl: text('media_url'),
+        storyId: text('story_id').notNull(),
+        title: text('title').notNull(),
+    }
+)
 
 export const templates = sqliteTable('templates', {
+    createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
-    order: integer('order').notNull(),
     imageUrl: text('image_url'),
     isActive: integer('is_active').notNull(),
-    createdAt: text('created_at').notNull(),
+    order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
 
 export const templateTranslations = sqliteTable('template_translations', {
+    language: text('language').notNull(),
     templateId: text('template_id').notNull(),
     text: text('text').notNull(),
-    language: text('language').notNull(),
 })

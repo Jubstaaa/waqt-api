@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+
 import {
     get,
     resetDb,
@@ -44,8 +45,8 @@ describe('public routes', () => {
         await seedTemplate('tr')
         const res = await get('/config', en)
         expect(await res.json()).toEqual({
-            stories: true,
             religiousStories: false,
+            stories: true,
             templates: false,
         })
     })

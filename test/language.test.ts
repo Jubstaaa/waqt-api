@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
+
 import { get } from './helpers'
 
 async function requestedLanguage(acceptLanguage?: string) {
-    const res = await get('/faqs', acceptLanguage ? { 'Accept-Language': acceptLanguage } : {})
+    const res = await get(
+        '/faqs',
+        acceptLanguage ? { 'Accept-Language': acceptLanguage } : {}
+    )
     const body = await res.json<{ data: { requestedLanguage: string } }>()
-    return { res, language: body.data.requestedLanguage }
+    return { language: body.data.requestedLanguage, res }
 }
 
 describe('language detection', () => {
