@@ -12,15 +12,6 @@ import {
 } from '../lib/openapi'
 import { stories as storiesTable, storyTranslations } from '../lib/schema'
 
-export const STORY_TYPE = {
-    ayah: 1,
-    dua: 3,
-    hadith: 2,
-    lesson: 4,
-    none: 0,
-    religiousStory: 5,
-} as const
-
 const StoryItemSchema = z
     .object({
         contentImageUrl: z.url().nullable(),
