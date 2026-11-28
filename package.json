@@ -1,6 +1,12 @@
 {
     "name": "waqt-api",
     "version": "1.0.0",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Jubstaaa/waqt-api.git"
+    },
+    "packageManager": "bun@1.4.4",
     "type": "module",
     "scripts": {
         "dev": "wrangler dev",
