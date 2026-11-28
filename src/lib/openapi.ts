@@ -4,7 +4,7 @@ import type { Env } from 'hono'
 import { z } from '@hono/zod-openapi'
 import { languageDetector } from 'hono/language'
 
-export const SUPPORTED_LANGUAGES = [
+const SUPPORTED_LANGUAGES = [
     'tr',
     'en',
     'ar',
@@ -48,7 +48,7 @@ export const languageDetection = languageDetector({
     supportedLanguages: [...SUPPORTED_LANGUAGES],
 })
 
-export const LangParam = z
+const LangParam = z
     .string()
     .optional()
     .openapi({
@@ -67,7 +67,7 @@ export const LanguageHeaderSchema = z.object({
     'Accept-Language': LangParam,
 })
 
-export const PageIndexParam = z.coerce
+const PageIndexParam = z.coerce
     .number()
     .int()
     .min(1)
@@ -77,7 +77,7 @@ export const PageIndexParam = z.coerce
         param: { in: 'query', name: 'pageIndex' },
     })
 
-export const PageSizeParam = z.coerce
+const PageSizeParam = z.coerce
     .number()
     .int()
     .min(1)
