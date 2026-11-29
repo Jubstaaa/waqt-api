@@ -80,7 +80,7 @@ export async function listTranslated<Query extends SQLiteSelect>(
             options
                 .query()
                 .where(where)
-                .orderBy(asc(options.parent.order))
+                .orderBy(asc(options.parent.order), asc(options.parent.id))
                 .limit(pageSize)
                 .offset((pageIndex - 1) * pageSize),
             db
