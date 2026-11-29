@@ -4,6 +4,7 @@ import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 
 import packageJson from '../package.json' with { type: 'json' }
+import { handleError } from './http/error-handler'
 import { languageDetection } from './http/language'
 import config from './routes/config'
 import faqs from './routes/faqs'
@@ -33,5 +34,6 @@ app.doc('/openapi.json', {
 app.get('/docs', Scalar({ url: '/openapi.json' }))
 
 app.notFound(c => c.json({ message: 'Not found' }, 404))
+app.onError(handleError)
 
 export default app
