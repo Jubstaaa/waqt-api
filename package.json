@@ -1,24 +1,23 @@
 {
     "name": "waqt-api",
     "version": "1.0.0",
-    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/Jubstaaa/waqt-api.git"
     },
-    "packageManager": "bun@1.4.4",
+    "license": "MIT",
     "type": "module",
     "scripts": {
         "audit": "bun audit --audit-level=high",
         "depcruise": "depcruise --config .dependency-cruiser.ts src test",
-        "dev": "wrangler dev",
         "deploy": "wrangler deploy",
+        "dev": "wrangler dev",
+        "format": "prettier --write src test vitest.config.ts",
+        "format:check": "prettier --check src test vitest.config.ts",
         "jscpd": "jscpd",
         "knip": "knip",
         "lint": "eslint src test",
         "lint:fix": "eslint src test --fix",
-        "format": "prettier --write src test vitest.config.ts",
-        "format:check": "prettier --check src test vitest.config.ts",
         "test": "vitest run",
         "typecheck": "tsc --noEmit && tsc --noEmit -p test"
     },
@@ -32,7 +31,7 @@
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.4.11",
         "@cloudflare/workers-types": "^5.20261023.1",
-        "@jubstaa/config": "^3.5.0",
+        "@jubstaa/config": "^3.7.0",
         "@types/node": "^26.6.11",
         "dependency-cruiser": "^18.8.0",
         "drizzle-kit": "^0.31.10",
@@ -43,5 +42,6 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vitest": "^5.0.5",
         "wrangler": "^4.152.0"
-    }
+    },
+    "packageManager": "bun@1.4.4"
 }
