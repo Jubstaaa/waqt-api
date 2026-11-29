@@ -21,13 +21,6 @@ bun run dev         # wrangler dev, local D1
 
 Responses carry `requestedLanguage` and `returnedLanguage`. When the requested language has no items, lists and `GET /religious-stories/{id}` serve the English translation and `returnedLanguage` says `en`; `GET /config` never falls back.
 
-## Layout
-
-- `src/db/` D1 client, Drizzle schema, story type map and the shared translated list/get queries
-- `src/http/` language detection, pagination schemas and the validation error hook
-- `src/routes/` one file per resource
-- `src/lib/media.ts` media URL builder
-
 ## Development
 
 Built with:
@@ -44,6 +37,13 @@ bun run format
 ```
 
 Drizzle migrations live in `drizzle/` and are applied with `bunx wrangler d1 migrations apply waqt-db`.
+
+### Layout
+
+- `src/db/` D1 client, Drizzle schema, story type map and the shared translated list/get queries
+- `src/http/` language detection, pagination schemas and the validation error hook
+- `src/routes/` one file per resource
+- `src/lib/media.ts` media URL builder
 
 ## Deployment
 
