@@ -1,15 +1,12 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
-import { and, asc, count, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 
-import { db } from '../lib/db'
-import {
-    defaultHook,
-    LanguageHeaderSchema,
-    paginate,
-    paginatedResponse,
-    PaginationQuerySchema,
-} from '../lib/openapi'
-import { faqs as faqsTable, faqTranslations } from '../lib/schema'
+import { db } from '../db/client'
+import { faqs as faqsTable, faqTranslations } from '../db/schema'
+import { listTranslated } from '../db/translated'
+import { defaultHook } from '../http/error-hook'
+import { LanguageHeaderSchema } from '../http/language'
+import { paginatedResponse, PaginationQuerySchema } from '../http/pagination'
 
 const FaqItemSchema = z
     .object({
@@ -48,55 +45,33 @@ faqs.openapi(
     }),
     async c => {
         const { pageIndex, pageSize } = c.req.valid('query')
-        const lang = c.get('language')
-
-        const [items, totals] = await Promise.all([
-            db
-                .select({
-                    answer: faqTranslations.answer,
-                    createdAt: faqsTable.createdAt,
-                    id: faqsTable.id,
-                    language: faqTranslations.language,
-                    order: faqsTable.order,
-                    question: faqTranslations.question,
-                    updatedAt: faqsTable.updatedAt,
-                })
-                .from(faqsTable)
-                .innerJoin(
-                    faqTranslations,
-                    eq(faqTranslations.faqId, faqsTable.id)
-                )
-                .where(
-                    and(
-                        eq(faqsTable.isActive, 1),
-                        eq(faqTranslations.language, lang)
+        const page = await listTranslated({
+            language: c.get('language'),
+            pageIndex,
+            pageSize,
+            parent: faqsTable,
+            query: () =>
+                db
+                    .select({
+                        answer: faqTranslations.answer,
+                        createdAt: faqsTable.createdAt,
+                        id: faqsTable.id,
+                        language: faqTranslations.language,
+                        order: faqsTable.order,
+                        question: faqTranslations.question,
+                        updatedAt: faqsTable.updatedAt,
+                    })
+                    .from(faqsTable)
+                    .innerJoin(
+                        faqTranslations,
+                        eq(faqTranslations.faqId, faqsTable.id)
                     )
-                )
-                .orderBy(asc(faqsTable.order))
-                .limit(pageSize)
-                .offset((pageIndex - 1) * pageSize),
-            db
-                .select({ total: count() })
-                .from(faqsTable)
-                .innerJoin(
-                    faqTranslations,
-                    eq(faqTranslations.faqId, faqsTable.id)
-                )
-                .where(
-                    and(
-                        eq(faqsTable.isActive, 1),
-                        eq(faqTranslations.language, lang)
-                    )
-                ),
-        ])
+                    .$dynamic(),
+            translations: faqTranslations,
+        })
 
         return c.json({
-            data: {
-                ...paginate(pageIndex, pageSize, totals[0]?.total ?? 0),
-                items,
-                requestedLanguage: lang,
-                returnedLanguage: lang,
-            },
+            data: page,
             message: 'FAQs fetched successfully',
         })
     }

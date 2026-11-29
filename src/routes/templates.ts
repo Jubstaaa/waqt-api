@@ -1,19 +1,13 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
-import { and, asc, count, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 
-import { db } from '../lib/db'
+import { db } from '../db/client'
+import { templates as templatesTable, templateTranslations } from '../db/schema'
+import { listTranslated } from '../db/translated'
+import { defaultHook } from '../http/error-hook'
+import { LanguageHeaderSchema } from '../http/language'
+import { paginatedResponse, PaginationQuerySchema } from '../http/pagination'
 import { mediaUrl } from '../lib/media'
-import {
-    defaultHook,
-    LanguageHeaderSchema,
-    paginate,
-    paginatedResponse,
-    PaginationQuerySchema,
-} from '../lib/openapi'
-import {
-    templates as templatesTable,
-    templateTranslations,
-} from '../lib/schema'
 
 const TemplateItemSchema = z
     .object({
@@ -52,57 +46,38 @@ templates.openapi(
     }),
     async c => {
         const { pageIndex, pageSize } = c.req.valid('query')
-        const lang = c.get('language')
-
-        const [items, totals] = await Promise.all([
-            db
-                .select({
-                    createdAt: templatesTable.createdAt,
-                    id: templatesTable.id,
-                    imageUrl: templatesTable.imageUrl,
-                    language: templateTranslations.language,
-                    order: templatesTable.order,
-                    text: templateTranslations.text,
-                    updatedAt: templatesTable.updatedAt,
-                })
-                .from(templatesTable)
-                .innerJoin(
-                    templateTranslations,
-                    eq(templateTranslations.templateId, templatesTable.id)
-                )
-                .where(
-                    and(
-                        eq(templatesTable.isActive, 1),
-                        eq(templateTranslations.language, lang)
+        const page = await listTranslated({
+            language: c.get('language'),
+            pageIndex,
+            pageSize,
+            parent: templatesTable,
+            query: () =>
+                db
+                    .select({
+                        createdAt: templatesTable.createdAt,
+                        id: templatesTable.id,
+                        imageUrl: templatesTable.imageUrl,
+                        language: templateTranslations.language,
+                        order: templatesTable.order,
+                        text: templateTranslations.text,
+                        updatedAt: templatesTable.updatedAt,
+                    })
+                    .from(templatesTable)
+                    .innerJoin(
+                        templateTranslations,
+                        eq(templateTranslations.templateId, templatesTable.id)
                     )
-                )
-                .orderBy(asc(templatesTable.order))
-                .limit(pageSize)
-                .offset((pageIndex - 1) * pageSize),
-            db
-                .select({ total: count() })
-                .from(templatesTable)
-                .innerJoin(
-                    templateTranslations,
-                    eq(templateTranslations.templateId, templatesTable.id)
-                )
-                .where(
-                    and(
-                        eq(templatesTable.isActive, 1),
-                        eq(templateTranslations.language, lang)
-                    )
-                ),
-        ])
+                    .$dynamic(),
+            translations: templateTranslations,
+        })
 
         return c.json({
             data: {
-                ...paginate(pageIndex, pageSize, totals[0]?.total ?? 0),
-                items: items.map(item => ({
+                ...page,
+                items: page.items.map(item => ({
                     ...item,
                     imageUrl: mediaUrl(item.imageUrl),
                 })),
-                requestedLanguage: lang,
-                returnedLanguage: lang,
             },
             message: 'Templates fetched successfully',
         })

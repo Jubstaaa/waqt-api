@@ -3,8 +3,8 @@ import type { ZodType } from 'zod'
 import { exports } from 'cloudflare:workers'
 
 import app from '../src'
-import { db } from '../src/lib/db'
-import * as schema from '../src/lib/schema'
+import { db } from '../src/db/client'
+import * as schema from '../src/db/schema'
 
 const timestamps = {
     createdAt: '2026-01-01T00:00:00Z',
@@ -44,7 +44,7 @@ export async function seedFaq(order: number, languages: string[]) {
     const id = crypto.randomUUID()
     await db
         .insert(schema.faqs)
-        .values({ id, isActive: 1, order, ...timestamps })
+        .values({ id, isActive: true, order, ...timestamps })
     await db.insert(schema.faqTranslations).values(
         languages.map(language => ({
             answer: 'A',
@@ -61,7 +61,7 @@ export async function seedReligiousStory(language: string) {
     await db.insert(schema.religiousStories).values({
         id,
         imageUrl: 'images/a.png',
-        isActive: 1,
+        isActive: true,
         order: 1,
         ...timestamps,
     })
@@ -76,7 +76,7 @@ export async function seedReligiousStory(language: string) {
     return id
 }
 
-export async function seedStory(language: string, isActive = 1) {
+export async function seedStory(language: string, isActive = true) {
     const id = crypto.randomUUID()
     await db.insert(schema.stories).values({
         contentImageUrl: null,
@@ -100,7 +100,7 @@ export async function seedTemplate(language: string) {
     const id = crypto.randomUUID()
     await db
         .insert(schema.templates)
-        .values({ id, imageUrl: null, isActive: 1, order: 1, ...timestamps })
+        .values({ id, imageUrl: null, isActive: true, order: 1, ...timestamps })
     await db
         .insert(schema.templateTranslations)
         .values({ language, templateId: id, text: 'T' })

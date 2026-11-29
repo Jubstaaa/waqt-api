@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
+import packageJson from '../package.json' with { type: 'json' }
 import { get } from './helpers'
 
 interface OpenApiDocument {
+    components: {
+        schemas: Record<
+            string,
+            { properties: Record<string, { description?: string }> }
+        >
+    }
+    info: { version: string }
     paths: Record<
         string,
         Record<string, { parameters?: { in: string; name: string }[] }>
@@ -26,5 +34,19 @@ describe('/openapi.json', () => {
                 })
             )
         }
+    })
+
+    it('reports the package version', async () => {
+        const doc = await (await get('/openapi.json')).json<OpenApiDocument>()
+        expect(doc.info.version).toBe(packageJson.version)
+        const root = await (await get('/')).json<{ version: string }>()
+        expect(root.version).toBe(packageJson.version)
+    })
+
+    it('describes the story types', async () => {
+        const doc = await (await get('/openapi.json')).json<OpenApiDocument>()
+        expect(
+            doc.components.schemas.StoryItem?.properties.type?.description
+        ).toBe('0=none, 1=ayah, 2=hadith, 3=dua, 4=lesson, 5=religiousStory')
     })
 })
