@@ -3,7 +3,8 @@ import { Scalar } from '@scalar/hono-api-reference'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 
-import { languageDetection } from './lib/openapi'
+import packageJson from '../package.json' with { type: 'json' }
+import { languageDetection } from './http/language'
 import config from './routes/config'
 import faqs from './routes/faqs'
 import religiousStories from './routes/religious-stories'
@@ -16,7 +17,7 @@ app.use('*', logger())
 app.use('*', cors())
 app.use('*', languageDetection)
 
-app.get('/', c => c.json({ status: 'ok', version: '1.0.0' }))
+app.get('/', c => c.json({ status: 'ok', version: packageJson.version }))
 
 app.route('/faqs', faqs)
 app.route('/stories', stories)
@@ -25,7 +26,7 @@ app.route('/templates', templates)
 app.route('/config', config)
 
 app.doc('/openapi.json', {
-    info: { title: 'Waqt API', version: '1.0.0' },
+    info: { title: 'Waqt API', version: packageJson.version },
     openapi: '3.0.0',
 })
 

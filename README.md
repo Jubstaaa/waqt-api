@@ -19,6 +19,15 @@ bun run dev         # wrangler dev, local D1
 - `GET /config`
 - `GET /openapi.json` and `GET /docs` (Scalar UI)
 
+Responses carry `requestedLanguage` and `returnedLanguage`. When the requested language has no items, lists and `GET /religious-stories/{id}` serve the English translation and `returnedLanguage` says `en`; `GET /config` never falls back.
+
+## Layout
+
+- `src/db/` D1 client, Drizzle schema, story type map and the shared translated list/get queries
+- `src/http/` language detection, pagination schemas and the validation error hook
+- `src/routes/` one file per resource
+- `src/lib/media.ts` media URL builder
+
 ## Development
 
 Built with:

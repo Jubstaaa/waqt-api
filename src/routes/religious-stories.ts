@@ -1,19 +1,16 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
-import { and, asc, count, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 
-import { db } from '../lib/db'
-import { mediaUrl } from '../lib/media'
-import {
-    defaultHook,
-    LanguageHeaderSchema,
-    paginate,
-    paginatedResponse,
-    PaginationQuerySchema,
-} from '../lib/openapi'
+import { db } from '../db/client'
 import {
     religiousStories as religiousStoriesTable,
     religiousStoryTranslations,
-} from '../lib/schema'
+} from '../db/schema'
+import { getTranslated, listTranslated } from '../db/translated'
+import { defaultHook } from '../http/error-hook'
+import { LanguageHeaderSchema } from '../http/language'
+import { paginatedResponse, PaginationQuerySchema } from '../http/pagination'
+import { mediaUrl } from '../lib/media'
 
 const ReligiousStoryItemSchema = z
     .object({
@@ -31,6 +28,33 @@ const ReligiousStoryItemSchema = z
     .openapi('ReligiousStoryItem')
 
 const religiousStories = new OpenAPIHono({ defaultHook })
+
+const religiousStoryQuery = () =>
+    db
+        .select({
+            content: religiousStoryTranslations.content,
+            createdAt: religiousStoriesTable.createdAt,
+            description: religiousStoryTranslations.description,
+            id: religiousStoriesTable.id,
+            imageUrl: religiousStoriesTable.imageUrl,
+            language: religiousStoryTranslations.language,
+            mediaUrl: religiousStoryTranslations.mediaUrl,
+            order: religiousStoriesTable.order,
+            title: religiousStoryTranslations.title,
+            updatedAt: religiousStoriesTable.updatedAt,
+        })
+        .from(religiousStoriesTable)
+        .innerJoin(
+            religiousStoryTranslations,
+            eq(religiousStoryTranslations.storyId, religiousStoriesTable.id)
+        )
+        .$dynamic()
+
+const source = {
+    parent: religiousStoriesTable,
+    query: religiousStoryQuery,
+    translations: religiousStoryTranslations,
+}
 
 religiousStories.openapi(
     createRoute({
@@ -74,34 +98,13 @@ religiousStories.openapi(
     }),
     async c => {
         const { id } = c.req.valid('param')
-        const lang = c.get('language')
 
-        const [item] = await db
-            .select({
-                content: religiousStoryTranslations.content,
-                createdAt: religiousStoriesTable.createdAt,
-                description: religiousStoryTranslations.description,
-                id: religiousStoriesTable.id,
-                imageUrl: religiousStoriesTable.imageUrl,
-                language: religiousStoryTranslations.language,
-                mediaUrl: religiousStoryTranslations.mediaUrl,
-                order: religiousStoriesTable.order,
-                title: religiousStoryTranslations.title,
-                updatedAt: religiousStoriesTable.updatedAt,
-            })
-            .from(religiousStoriesTable)
-            .innerJoin(
-                religiousStoryTranslations,
-                eq(religiousStoryTranslations.storyId, religiousStoriesTable.id)
-            )
-            .where(
-                and(
-                    eq(religiousStoriesTable.id, id),
-                    eq(religiousStoriesTable.isActive, 1),
-                    eq(religiousStoryTranslations.language, lang)
-                )
-            )
-            .limit(1)
+        const { returnedLanguage, rows } = await getTranslated({
+            ...source,
+            id,
+            language: c.get('language'),
+        })
+        const [item] = rows
 
         if (!item) {
             return c.json({ message: 'Religious story not found' }, 404)
@@ -112,8 +115,8 @@ religiousStories.openapi(
                 ...item,
                 imageUrl: mediaUrl(item.imageUrl),
                 mediaUrl: mediaUrl(item.mediaUrl),
-                requestedLanguage: lang,
-                returnedLanguage: lang,
+                requestedLanguage: c.get('language'),
+                returnedLanguage,
             },
             message: 'Religious story fetched successfully',
         })
@@ -143,67 +146,21 @@ religiousStories.openapi(
     }),
     async c => {
         const { pageIndex, pageSize } = c.req.valid('query')
-        const lang = c.get('language')
-
-        const [items, totals] = await Promise.all([
-            db
-                .select({
-                    content: religiousStoryTranslations.content,
-                    createdAt: religiousStoriesTable.createdAt,
-                    description: religiousStoryTranslations.description,
-                    id: religiousStoriesTable.id,
-                    imageUrl: religiousStoriesTable.imageUrl,
-                    language: religiousStoryTranslations.language,
-                    mediaUrl: religiousStoryTranslations.mediaUrl,
-                    order: religiousStoriesTable.order,
-                    title: religiousStoryTranslations.title,
-                    updatedAt: religiousStoriesTable.updatedAt,
-                })
-                .from(religiousStoriesTable)
-                .innerJoin(
-                    religiousStoryTranslations,
-                    eq(
-                        religiousStoryTranslations.storyId,
-                        religiousStoriesTable.id
-                    )
-                )
-                .where(
-                    and(
-                        eq(religiousStoriesTable.isActive, 1),
-                        eq(religiousStoryTranslations.language, lang)
-                    )
-                )
-                .orderBy(asc(religiousStoriesTable.order))
-                .limit(pageSize)
-                .offset((pageIndex - 1) * pageSize),
-            db
-                .select({ total: count() })
-                .from(religiousStoriesTable)
-                .innerJoin(
-                    religiousStoryTranslations,
-                    eq(
-                        religiousStoryTranslations.storyId,
-                        religiousStoriesTable.id
-                    )
-                )
-                .where(
-                    and(
-                        eq(religiousStoriesTable.isActive, 1),
-                        eq(religiousStoryTranslations.language, lang)
-                    )
-                ),
-        ])
+        const page = await listTranslated({
+            ...source,
+            language: c.get('language'),
+            pageIndex,
+            pageSize,
+        })
 
         return c.json({
             data: {
-                ...paginate(pageIndex, pageSize, totals[0]?.total ?? 0),
-                items: items.map(item => ({
+                ...page,
+                items: page.items.map(item => ({
                     ...item,
                     imageUrl: mediaUrl(item.imageUrl),
                     mediaUrl: mediaUrl(item.mediaUrl),
                 })),
-                requestedLanguage: lang,
-                returnedLanguage: lang,
             },
             message: 'Religious stories fetched successfully',
         })

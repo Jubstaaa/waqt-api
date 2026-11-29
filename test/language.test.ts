@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { SUPPORTED_LANGUAGES } from '../src/http/language'
 import { get } from './helpers'
 
 async function requestedLanguage(acceptLanguage?: string) {
@@ -20,6 +21,11 @@ describe('language detection', () => {
     ])('resolves %s to %s', async (header, expected) => {
         const { language } = await requestedLanguage(header)
         expect(language).toBe(expected)
+    })
+
+    it.each(SUPPORTED_LANGUAGES)('serves %s as itself', async code => {
+        const { language } = await requestedLanguage(code)
+        expect(language).toBe(code)
     })
 
     it('does not set a language cookie', async () => {

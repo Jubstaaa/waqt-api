@@ -3,7 +3,7 @@ import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 export const faqs = sqliteTable('faqs', {
     createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
-    isActive: integer('is_active').notNull(),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull(),
     order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
@@ -20,7 +20,7 @@ export const stories = sqliteTable('stories', {
     coverImageUrl: text('cover_image_url'),
     createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
-    isActive: integer('is_active').notNull(),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull(),
     order: integer('order').notNull(),
     type: integer('type').notNull(),
     updatedAt: text('updated_at').notNull(),
@@ -37,7 +37,7 @@ export const religiousStories = sqliteTable('religious_stories', {
     createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
     imageUrl: text('image_url'),
-    isActive: integer('is_active').notNull(),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull(),
     order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
@@ -58,7 +58,7 @@ export const templates = sqliteTable('templates', {
     createdAt: text('created_at').notNull(),
     id: text('id').primaryKey(),
     imageUrl: text('image_url'),
-    isActive: integer('is_active').notNull(),
+    isActive: integer('is_active', { mode: 'boolean' }).notNull(),
     order: integer('order').notNull(),
     updatedAt: text('updated_at').notNull(),
 })
