@@ -65,4 +65,16 @@ describe('pagination', () => {
         const { body } = await page('')
         expect(body?.data.itemCount).toBe(3)
     })
+
+    it('pages rows with equal order in a stable id order', async () => {
+        await resetDb()
+        for (let i = 0; i < 6; i++) await seedFaq(1, ['en'])
+        const ids: string[] = []
+        for (let pageIndex = 1; pageIndex <= 6; pageIndex++) {
+            const { body } = await page(`pageIndex=${pageIndex}&pageSize=1`)
+            ids.push(...(body?.data.items as { id: string }[]).map(i => i.id))
+        }
+        expect(new Set(ids).size).toBe(6)
+        expect(ids).toEqual([...ids].sort())
+    })
 })
