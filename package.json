@@ -29,7 +29,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@cloudflare/vitest-plugin": "^1.4.11",
+        "@cloudflare/vitest-plugin": "^1.10.3",
         "@cloudflare/workers-types": "^5.20261023.1",
         "@jubstaa/config": "^3.11.0",
         "@types/node": "^26.6.11",
@@ -41,7 +41,7 @@
         "prettier": "^3.10.1",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vitest": "^5.0.5",
-        "wrangler": "^4.152.0"
+        "wrangler": "^4.171.0"
     },
     "packageManager": "bun@1.4.4"
 }
