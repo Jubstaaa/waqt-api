@@ -2,6 +2,20 @@
 
 Read-only JSON API for the Waqt app. It serves FAQs, stories, religious stories and templates, each translated per language and selected through the `Accept-Language` header, plus a config endpoint that reports which of those sections have content for a given language.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    app[Waqt app] -->|Accept-Language| worker[Hono Worker waqt-api]
+    worker --> d1[(D1 waqt-db via Drizzle)]
+    worker -->|MEDIA_BASE_URL + path| cdn[R2 haccoo-waqt on cdn.haccoo.dev]
+    worker --> docs["OpenAPI and Scalar docs"]
+```
+
+A Hono Worker with `@hono/zod-openapi`, so the routes, validation and the OpenAPI document come from the same Zod schemas. Each resource has its translations in D1 and is selected by `Accept-Language`; lists fall back to English when a language has no items.
+
+- The database stores only media object paths; the API prefixes `MEDIA_BASE_URL` (a `wrangler.toml` var), so moving the media is one variable. Values that already start with `http` are returned unchanged.
+
 ## Getting started
 
 ```sh
@@ -9,7 +23,7 @@ bun install
 bun run dev         # wrangler dev, local D1
 ```
 
-## Endpoints
+## Usage
 
 - `GET /` health check
 - `GET /faqs`
@@ -23,40 +37,18 @@ Responses carry `requestedLanguage` and `returnedLanguage`. When the requested l
 
 ## Development
 
-Built with:
-
-- Hono with `@hono/zod-openapi` and Zod
-- Drizzle ORM on Cloudflare D1
-- Cloudflare Workers
-- Scalar API reference
-
 ```sh
 bun run typecheck
 bun run lint
-bun run format
+bun run test
 ```
 
-Drizzle migrations live in `drizzle/` and are applied with `bunx wrangler d1 migrations apply waqt-db`.
-
-### Layout
-
-- `src/db/` D1 client, Drizzle schema, story type map and the shared translated list/get queries
-- `src/http/` language detection, pagination schemas and the validation error hook
-- `src/routes/` one file per resource
-- `src/lib/media.ts` media URL builder
+Drizzle migrations live in `drizzle/`; apply them with `bunx wrangler d1 migrations apply waqt-db`. Content changes go straight to D1 with `bunx wrangler d1 execute waqt-db --remote`.
 
 ## Deployment
 
-The Worker `waqt-api` runs in Hakan's Cloudflare account on the route `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Deploys happen automatically on every push to `main` through `.github/workflows/deploy.yml` (it uses the `Jubstaaa/deploy-actions/cloudflare` action). As a fallback, deploy by hand with:
-
-```sh
-CLOUDFLARE_ACCOUNT_ID=3f3477575d9d049c84f20acfccb9a89a bunx wrangler deploy
-```
-
-CI runs typecheck, lint and test. Content changes go straight to D1 with `bunx wrangler d1 execute waqt-db --remote`.
-
-Media lives in the R2 bucket `haccoo-waqt`, served from `https://cdn.haccoo.dev`. The database stores only the object path (for example `religious-story/<title>/cover.webp`), and the API prefixes `MEDIA_BASE_URL` (a var in `wrangler.toml`, currently `https://cdn.haccoo.dev`) when it builds a response. Values that already start with `http` are returned unchanged. Moving the media means changing that one variable.
+The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `bunx wrangler deploy` with `CLOUDFLARE_ACCOUNT_ID` set.
 
 ## License
 
-MIT
+[MIT](LICENSE)
