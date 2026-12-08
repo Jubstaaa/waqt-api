@@ -47,7 +47,7 @@ Drizzle migrations live in `drizzle/`; apply them with `bunx wrangler d1 migrati
 
 ## Deployment
 
-The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `bunx wrangler deploy` with `CLOUDFLARE_ACCOUNT_ID` set.
+The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `bunx wrangler deploy` with `CLOUDFLARE_ACCOUNT_ID` set.
 
 ## License
 
