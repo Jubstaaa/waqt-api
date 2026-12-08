@@ -18,10 +18,26 @@ A Hono Worker with `@hono/zod-openapi`, so the routes, validation and the OpenAP
 
 ## Getting started
 
+Requires Docker only.
+
 ```sh
-bun install
-bun run dev         # wrangler dev, local D1
+docker compose run --rm dev bunx wrangler d1 migrations apply DB --local
+docker compose up --watch
 ```
+
+The first command creates the local D1 database in `.wrangler/` from the Drizzle migrations in `drizzle/`; run it again after adding a migration. The second installs the dependencies inside the container and starts `wrangler dev` on http://localhost:8787 against that local database; saving a file reloads the Worker, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd and depcruise) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
+```sh
+docker compose run --rm dev bun run verify
+```
+
+### Environment
+
+Local development needs no secrets. Commands that reach the Cloudflare account (remote D1, deploy) read a token from an optional `.env`:
+
+| Variable               | Purpose                                                      | Example     |
+| ---------------------- | ------------------------------------------------------------ | ----------- |
+| `CLOUDFLARE_API_TOKEN` | API token for `wrangler` commands against the remote account | `change-me` |
 
 ## Usage
 
@@ -38,16 +54,16 @@ Responses carry `requestedLanguage` and `returnedLanguage`. When the requested l
 ## Development
 
 ```sh
-bun run typecheck
-bun run lint
-bun run test
+docker compose run --rm dev bun run typecheck
+docker compose run --rm dev bun run lint
+docker compose run --rm dev bun run test
 ```
 
-Drizzle migrations live in `drizzle/`; apply them with `bunx wrangler d1 migrations apply waqt-db`. Content changes go straight to D1 with `bunx wrangler d1 execute waqt-db --remote`.
+Drizzle migrations live in `drizzle/`; apply them to the local database with `docker compose run --rm dev bunx wrangler d1 migrations apply DB --local`. Content changes go straight to D1 with `docker compose run --rm dev bunx wrangler d1 execute waqt-db --remote`.
 
 ## Deployment
 
-The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `bunx wrangler deploy` with `CLOUDFLARE_ACCOUNT_ID` set.
+The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `docker compose run --rm dev bunx wrangler deploy` with `CLOUDFLARE_API_TOKEN` in `.env`.
 
 ## License
 
