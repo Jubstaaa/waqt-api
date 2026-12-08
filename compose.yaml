@@ -3,7 +3,7 @@ services:
         build:
             target: dev
         ports:
-            - 8787:8787
+            - 127.0.0.1:8787:8787
         volumes:
             - .:/app
             - node_modules:/app/node_modules
