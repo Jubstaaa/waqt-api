@@ -25,7 +25,7 @@ docker compose run --rm dev bunx wrangler d1 migrations apply DB --local
 docker compose up --watch
 ```
 
-The first command creates the local D1 database in `.wrangler/` from the Drizzle migrations in `drizzle/`; run it again after adding a migration. The second installs the dependencies inside the container and starts `wrangler dev` on http://localhost:8787 against that local database; saving a file reloads the Worker, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd and depcruise) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+The first command creates the local D1 database in `.wrangler/` from the Drizzle migrations in `drizzle/`; run it again after adding a migration. The second installs the dependencies inside the container and starts `wrangler dev` on http://localhost:8787 against that local database; saving a file reloads the Worker, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook hooks, which run ESLint and Prettier on the staged files before each commit and `typecheck` before each push, in the container; if the hooks are missing, write them with `docker compose run --rm dev bunx lefthook install`. Run the full checks by hand with:
 
 ```sh
 docker compose run --rm dev bun run verify
