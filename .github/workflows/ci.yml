@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
         with:
             node-version-file: .node-version
             build: false
@@ -55,7 +55,7 @@ jobs:
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
               run: bunx wrangler d1 migrations apply DB --remote
-            - uses: Jubstaaa/deploy-actions/cloudflare@9aa13499d2d2d49bc3994a87456b7347c8bf4ffc # v7.0.0
+            - uses: Jubstaaa/deploy-actions/cloudflare@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
