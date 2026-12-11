@@ -4,7 +4,7 @@
     "main": "src/index.ts",
     "compatibility_date": "2026-10-01",
     "account_id": "3f3477575d9d049c84f20acfccb9a89a",
-    "workers_dev": true,
+    "workers_dev": false,
     "preview_urls": false,
     "observability": { "enabled": true, "traces": { "enabled": true } },
     "routes": [{ "pattern": "waqt-api.haccoo.dev/*", "zone_name": "haccoo.dev" }],
