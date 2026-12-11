@@ -6,13 +6,16 @@ export default defineConfig({
     plugins: [
         cloudflareTest(async () => ({
             miniflare: {
+                // Tests reseed D1 between cases; a shared edge cache would
+                // serve the previous case's response for the same URL.
+                cache: false,
                 bindings: {
                     TEST_MIGRATIONS: await readD1Migrations(
                         path.join(import.meta.dirname, 'drizzle')
                     ),
                 },
             },
-            wrangler: { configPath: './wrangler.toml' },
+            wrangler: { configPath: './wrangler.jsonc' },
         })),
     ],
     test: {

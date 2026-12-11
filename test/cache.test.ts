@@ -18,7 +18,9 @@ describe('http caching', () => {
         const res = await get(path, en)
         expect(res.status).toBe(200)
         expect(res.headers.get('Cache-Control')).toBe(CACHE_CONTROL)
-        expect(res.headers.get('Vary')).toContain('Accept-Language')
+        expect(res.headers.get('Vary')?.toLowerCase()).toContain(
+            'accept-language'
+        )
     })
 
     it('caches an item response', async () => {

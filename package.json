@@ -10,6 +10,7 @@
     "type": "module",
     "scripts": {
         "audit": "bun audit --audit-level=high",
+        "build": "wrangler deploy --dry-run --outdir dist",
         "depcruise": "depcruise --config .dependency-cruiser.ts src test",
         "deploy": "wrangler deploy",
         "dev": "wrangler dev",
@@ -21,7 +22,7 @@
         "lint:fix": "eslint src test --fix",
         "test": "vitest run",
         "typecheck": "tsc --noEmit && tsc --noEmit -p test",
-        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise"
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "dependencies": {
         "@hono/zod-openapi": "^1.6.3",
@@ -32,7 +33,6 @@
     },
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.10.3",
-        "@cloudflare/workers-types": "^5.20261023.1",
         "@jubstaa/config": "^3.25.0",
         "@types/node": "^26.6.11",
         "dependency-cruiser": "^18.8.0",
@@ -46,5 +46,8 @@
         "vitest": "^5.0.5",
         "wrangler": "^4.171.0"
     },
-    "packageManager": "bun@1.4.5"
+    "packageManager": "bun@1.4.5",
+    "engines": {
+        "node": ">=26"
+    }
 }

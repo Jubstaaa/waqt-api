@@ -1,10 +1,17 @@
-import { createMiddleware } from 'hono/factory'
+import { cache } from 'hono/cache'
 
 export const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600'
 
-export const cacheable = createMiddleware(async (c, next) => {
-    await next()
-    if (c.req.method !== 'GET' || c.res.status !== 200) return
-    c.header('Cache-Control', CACHE_CONTROL)
-    c.header('Vary', 'Accept-Language', { append: true })
+// A Worker runs in front of Cloudflare's cache, so its responses are only
+// cached through the Cache API. That API ignores Vary, so the detected
+// language goes into the key.
+export const cacheable = cache({
+    cacheControl: CACHE_CONTROL,
+    cacheName: 'waqt-api',
+    keyGenerator: c => {
+        const url = new URL(c.req.url)
+        url.searchParams.set('lang', c.get('language'))
+        return url.href
+    },
+    vary: 'Accept-Language',
 })
