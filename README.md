@@ -14,7 +14,7 @@ flowchart LR
 
 A Hono Worker with `@hono/zod-openapi`, so the routes, validation and the OpenAPI document come from the same Zod schemas. Each resource has its translations in D1 and is selected by `Accept-Language`; lists fall back to English when a language has no items.
 
-- The database stores only media object paths; the API prefixes `MEDIA_BASE_URL` (a `wrangler.toml` var), so moving the media is one variable. Values that already start with `http` are returned unchanged.
+- The database stores only media object paths; the API prefixes `MEDIA_BASE_URL` (a `wrangler.jsonc` var), so moving the media is one variable. Values that already start with `http` are returned unchanged.
 
 ## Getting started
 
@@ -30,6 +30,8 @@ The first command creates the local D1 database in `.wrangler/` from the Drizzle
 ```sh
 docker compose run --rm dev bun run verify
 ```
+
+Drizzle migrations live in `drizzle/`; apply them to the local database with the first command above. Content changes go straight to D1 with `docker compose run --rm dev bunx wrangler d1 execute waqt-db --remote`.
 
 ### Environment
 
@@ -51,19 +53,9 @@ Local development needs no secrets. Commands that reach the Cloudflare account (
 
 Responses carry `requestedLanguage` and `returnedLanguage`. When the requested language has no items, lists and `GET /religious-stories/{id}` serve the English translation and `returnedLanguage` says `en`; `GET /config` never falls back.
 
-## Development
-
-```sh
-docker compose run --rm dev bun run typecheck
-docker compose run --rm dev bun run lint
-docker compose run --rm dev bun run test
-```
-
-Drizzle migrations live in `drizzle/`; apply them to the local database with `docker compose run --rm dev bunx wrangler d1 migrations apply DB --local`. Content changes go straight to D1 with `docker compose run --rm dev bunx wrangler d1 execute waqt-db --remote`.
-
 ## Deployment
 
-The Worker runs in Hakan's Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `docker compose run --rm dev bunx wrangler deploy` with `CLOUDFLARE_API_TOKEN` in `.env`.
+The Worker runs in the HACCOO Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. GET responses of the content routes are cached at the edge for five minutes per URL and language through the Cache API, so content changes in D1 show up within that time. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `docker compose run --rm dev bunx wrangler deploy` with `CLOUDFLARE_API_TOKEN` in `.env`.
 
 ## License
 
