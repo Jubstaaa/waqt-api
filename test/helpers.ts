@@ -2,7 +2,7 @@ import type { ZodType } from 'zod'
 
 import { exports } from 'cloudflare:workers'
 
-import app from '../src'
+import app from '../src/app'
 import { db } from '../src/db/client'
 import * as schema from '../src/db/schema'
 
