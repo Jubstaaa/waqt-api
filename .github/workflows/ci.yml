@@ -30,11 +30,37 @@ jobs:
               with:
                   jobs: ${{ toJSON(needs) }}
 
-    deploy:
-        needs: check
+    changes:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            worker: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.worker == 'true' }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 2
+            - id: filter
+              uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+              with:
+                  filters: |
+                      worker:
+                          - src/**
+                          - drizzle/**
+                          - wrangler.jsonc
+                          - package.json
+                          - bun.lock
+                          - bunfig.toml
+
+    deploy:
+        needs: [check, changes]
+        if: needs.changes.outputs.worker == 'true'
+        runs-on: ubuntu-latest
         timeout-minutes: 20
+        environment:
+            name: Production
+            url: https://waqt-api.haccoo.dev
         concurrency:
             group: production-deploy
             cancel-in-progress: false
@@ -58,3 +84,16 @@ jobs:
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    alert:
+        needs: [check, deploy]
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            issues: write
+        steps:
+            - uses: Jubstaaa/deploy-actions/deploy-alert@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
+              with:
+                  result: ${{ (needs.check.result == 'failure' || needs.deploy.result == 'failure') && 'failure' || needs.deploy.result }}
+                  message: Production may still serve the previous version; check the deploy log.
