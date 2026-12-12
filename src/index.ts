@@ -7,6 +7,7 @@ import packageJson from '../package.json' with { type: 'json' }
 import { cacheable } from './http/cache'
 import { handleError } from './http/error-handler'
 import { languageDetection } from './http/language'
+import { rateLimit } from './http/rate-limit'
 import config from './routes/config'
 import faqs from './routes/faqs'
 import religiousStories from './routes/religious-stories'
@@ -17,6 +18,7 @@ const app = new OpenAPIHono()
 
 app.use('*', logger())
 app.use('*', cors())
+app.use('*', rateLimit)
 app.use('*', languageDetection)
 
 for (const path of [
