@@ -55,7 +55,7 @@ Responses carry `requestedLanguage` and `returnedLanguage`. When the requested l
 
 ## Deployment
 
-The Worker runs in the HACCOO Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. GET responses of the content routes are cached at the edge for five minutes per URL and language through the Cache API, so content changes in D1 show up within that time. Every push to `main` that passes CI applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); `rollback.yml` serves a previous version. As a fallback, run `docker compose run --rm dev bunx wrangler deploy` with `CLOUDFLARE_API_TOKEN` in `.env`.
+The Worker runs in the HACCOO Cloudflare account on `waqt-api.haccoo.dev/*`, bound to the D1 database `waqt-db` as `DB`. GET responses of the content routes are cached at the edge for five minutes per URL and language through the Cache API, so content changes in D1 show up within that time. A push to `main` that passes CI and changes `src`, `drizzle`, `wrangler.jsonc`, `package.json`, `bun.lock` or `bunfig.toml` applies the D1 migrations and deploys it through the `cloudflare` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions); other pushes deploy nothing, and running the CI workflow by hand always deploys. A failed deploy opens a `deploy-failure` issue. `rollback.yml` serves a previous version. As a fallback, run `docker compose run --rm dev bunx wrangler deploy` with `CLOUDFLARE_API_TOKEN` in `.env`.
 
 ## License
 
