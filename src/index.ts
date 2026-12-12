@@ -1,52 +1,13 @@
-import { OpenAPIHono } from '@hono/zod-openapi'
-import { Scalar } from '@scalar/hono-api-reference'
-import { cors } from 'hono/cors'
-import { logger } from 'hono/logger'
+import { glitchtipOptions } from '@jubstaa/glitchtip'
+import { withSentry } from '@sentry/cloudflare'
 
-import packageJson from '../package.json' with { type: 'json' }
-import { cacheable } from './http/cache'
-import { handleError } from './http/error-handler'
-import { languageDetection } from './http/language'
-import { rateLimit } from './http/rate-limit'
-import config from './routes/config'
-import faqs from './routes/faqs'
-import religiousStories from './routes/religious-stories'
-import stories from './routes/stories'
-import templates from './routes/templates'
+import app from './app'
 
-const app = new OpenAPIHono()
-
-app.use('*', logger())
-app.use('*', cors())
-app.use('*', rateLimit)
-app.use('*', languageDetection)
-
-for (const path of [
-    '/faqs',
-    '/stories',
-    '/religious-stories',
-    '/templates',
-    '/config',
-]) {
-    app.use(`${path}/*`, ...cacheable)
-}
-
-app.get('/', c => c.json({ status: 'ok', version: packageJson.version }))
-
-app.route('/faqs', faqs)
-app.route('/stories', stories)
-app.route('/religious-stories', religiousStories)
-app.route('/templates', templates)
-app.route('/config', config)
-
-app.doc('/openapi.json', {
-    info: { title: 'Waqt API', version: packageJson.version },
-    openapi: '3.0.0',
-})
-
-app.get('/docs', Scalar({ url: '/openapi.json' }))
-
-app.notFound(c => c.json({ message: 'Not found' }, 404))
-app.onError(handleError)
-
-export default app
+export default withSentry(
+    (env: Env & { SENTRY_DSN?: string }) => ({
+        ...glitchtipOptions,
+        dsn: env.SENTRY_DSN,
+        environment: 'production',
+    }),
+    app
+)

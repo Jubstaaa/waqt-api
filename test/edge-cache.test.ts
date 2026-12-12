@@ -2,7 +2,7 @@ import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import app from '../src'
+import app from '../src/app'
 import { resetDb, seedFaq } from './helpers'
 
 async function itemCount(path: string, language: string) {
