@@ -26,8 +26,7 @@ for (const path of [
     '/templates',
     '/config',
 ]) {
-    app.use(path, cacheable)
-    app.use(`${path}/*`, cacheable)
+    app.use(`${path}/*`, ...cacheable)
 }
 
 app.get('/', c => c.json({ status: 'ok', version: packageJson.version }))
