@@ -6,3 +6,4 @@ data
 .DS_Store
 .mcp.json
 .claude
+worker-configuration.d.ts

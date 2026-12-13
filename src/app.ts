@@ -1,4 +1,4 @@
-import { OpenAPIHono } from '@hono/zod-openapi'
+import { OpenAPIHono, z } from '@hono/zod-openapi'
 import { Scalar } from '@scalar/hono-api-reference'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
@@ -6,7 +6,7 @@ import { logger } from 'hono/logger'
 import packageJson from '../package.json' with { type: 'json' }
 import { cacheable } from './http/cache'
 import { handleError } from './http/error-handler'
-import { languageDetection } from './http/language'
+import { languageDetection, SUPPORTED_LANGUAGES } from './http/language'
 import config from './routes/config'
 import faqs from './routes/faqs'
 import religiousStories from './routes/religious-stories'
@@ -36,6 +36,8 @@ app.route('/stories', stories)
 app.route('/religious-stories', religiousStories)
 app.route('/templates', templates)
 app.route('/config', config)
+
+app.openAPIRegistry.register('Language', z.enum(SUPPORTED_LANGUAGES))
 
 app.doc('/openapi.json', {
     info: { title: 'Waqt API', version: packageJson.version },

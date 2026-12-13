@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
         with:
             node-version-file: .node-version
 
@@ -55,7 +55,7 @@ jobs:
 
     deploy:
         needs: [check, changes]
-        if: needs.changes.outputs.worker == 'true'
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.check.result == 'success' && needs.changes.outputs.worker == 'true' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         environment:
@@ -80,20 +80,31 @@ jobs:
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
               run: bunx wrangler d1 migrations apply DB --remote
-            - uses: Jubstaaa/deploy-actions/cloudflare@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+            - uses: Jubstaaa/deploy-actions/cloudflare@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+    smoke:
+        needs: deploy
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: Jubstaaa/deploy-actions/setup-hurl@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - run: hurl --test --retry 10 --retry-interval 6000 smoke.hurl
+
     alert:
-        needs: [check, deploy]
+        needs: [check, deploy, smoke]
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@3637da86f307e3f85c1d91160aa8217009eaea10 # v8.0.3
+            - uses: Jubstaaa/deploy-actions/deploy-alert@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
               with:
-                  result: ${{ (needs.check.result == 'failure' || needs.deploy.result == 'failure') && 'failure' || needs.deploy.result }}
+                  result: ${{ (needs.check.result == 'failure' || needs.deploy.result == 'failure' || needs.smoke.result == 'failure') && 'failure' || needs.deploy.result }}
                   message: Production may still serve the previous version; check the deploy log.

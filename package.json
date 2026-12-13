@@ -14,14 +14,15 @@
         "depcruise": "depcruise --config .dependency-cruiser.ts src test",
         "deploy": "wrangler deploy",
         "dev": "wrangler dev",
-        "format": "prettier --write src test vitest.config.ts",
-        "format:check": "prettier --check src test vitest.config.ts",
+        "format": "prettier . --write",
+        "format:check": "prettier . --check",
+        "generate": "wrangler types",
         "jscpd": "jscpd",
         "knip": "knip",
-        "lint": "eslint src test",
+        "lint": "bun run generate && eslint src test",
         "lint:fix": "eslint src test --fix",
         "test": "vitest run",
-        "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+        "typecheck": "bun run generate && tsc --noEmit && tsc --noEmit -p test",
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
     "dependencies": {
@@ -34,7 +35,7 @@
     },
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.10.3",
-        "@jubstaa/config": "^5.1.0",
+        "@jubstaa/config": "^5.2.0",
         "@types/node": "^26.6.11",
         "dependency-cruiser": "^18.8.0",
         "drizzle-kit": "^0.31.10",
