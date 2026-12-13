@@ -25,6 +25,7 @@ async function columnsOf(index: string) {
     const { results } = await env.DB.prepare(
         `PRAGMA index_info(${index})`
     ).all<IndexColumn>()
+
     return results.map(row => row.name)
 }
 
@@ -41,6 +42,7 @@ describe('indexes', () => {
                 .filter(column => column.pk > 0)
                 .toSorted((a, b) => a.pk - b.pk)
                 .map(column => column.name)
+
             expect(keyed).toEqual(columns)
         }
     )
@@ -57,6 +59,7 @@ describe('indexes', () => {
 
     it('rejects a second translation of the same item in one language', async () => {
         const id = await seedFaq(1, ['en'])
+
         await expect(
             env.DB.prepare(
                 'INSERT INTO faq_translations (faq_id, language, question, answer) VALUES (?, ?, ?, ?)'

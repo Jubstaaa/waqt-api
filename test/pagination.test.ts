@@ -14,6 +14,7 @@ interface Page {
 
 async function page(query: string) {
     const res = await get(`/faqs?${query}`, { 'Accept-Language': 'en' })
+
     return {
         body: res.ok ? await res.json<Page>() : undefined,
         status: res.status,
@@ -22,12 +23,16 @@ async function page(query: string) {
 
 beforeEach(async () => {
     await resetDb()
-    for (const order of [1, 2, 3]) await seedFaq(order, ['en'])
+
+    for (const order of [1, 2, 3]) {
+        await seedFaq(order, ['en'])
+    }
 })
 
 describe('pagination', () => {
     it('defaults to the first page of 10', async () => {
         const { body } = await page('')
+
         expect(body?.data).toMatchObject({
             hasNextPage: false,
             itemCount: 3,
@@ -40,6 +45,7 @@ describe('pagination', () => {
     it('splits results across pages', async () => {
         const first = await page('pageIndex=1&pageSize=2')
         const second = await page('pageIndex=2&pageSize=2')
+
         expect(first.body?.data).toMatchObject({
             hasNextPage: true,
             maxPageCount: 2,
@@ -63,17 +69,25 @@ describe('pagination', () => {
     it('counts only items translated in the requested language', async () => {
         await seedFaq(4, ['tr'])
         const { body } = await page('')
+
         expect(body?.data.itemCount).toBe(3)
     })
 
     it('pages rows with equal order in a stable id order', async () => {
         await resetDb()
-        for (let i = 0; i < 6; i++) await seedFaq(1, ['en'])
+
+        for (let i = 0; i < 6; i++) {
+            await seedFaq(1, ['en'])
+        }
+
         const ids: string[] = []
+
         for (let pageIndex = 1; pageIndex <= 6; pageIndex++) {
             const { body } = await page(`pageIndex=${pageIndex}&pageSize=1`)
+
             ids.push(...(body?.data.items as { id: string }[]).map(i => i.id))
         }
+
         expect(new Set(ids).size).toBe(6)
         expect(ids).toEqual([...ids].sort())
     })

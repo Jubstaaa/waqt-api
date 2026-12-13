@@ -28,20 +28,27 @@ export function responseSchema(method: string, path: string) {
             d.route.method === method &&
             d.route.path === path
     )
-    if (definition?.type !== 'route')
+
+    if (definition?.type !== 'route') {
         throw new Error(`No route for ${method} ${path}`)
+    }
+
     const response = definition.route.responses[200]
     const media =
         response && 'content' in response
             ? response.content['application/json']
             : undefined
-    if (!media || !('schema' in media))
+
+    if (!media || !('schema' in media)) {
         throw new Error(`No 200 schema for ${method} ${path}`)
+    }
+
     return media.schema as ZodType
 }
 
 export async function seedFaq(order: number, languages: string[]) {
     const id = crypto.randomUUID()
+
     await db
         .insert(schema.faqs)
         .values({ id, isActive: true, order, ...timestamps })
@@ -53,11 +60,13 @@ export async function seedFaq(order: number, languages: string[]) {
             question: 'Q',
         }))
     )
+
     return id
 }
 
 export async function seedReligiousStory(language: string) {
     const id = crypto.randomUUID()
+
     await db.insert(schema.religiousStories).values({
         id,
         imageUrl: 'images/a.png',
@@ -73,11 +82,13 @@ export async function seedReligiousStory(language: string) {
         storyId: id,
         title: 'T',
     })
+
     return id
 }
 
 export async function seedStory(language: string, isActive = true) {
     const id = crypto.randomUUID()
+
     await db.insert(schema.stories).values({
         contentImageUrl: null,
         coverImageUrl: 'covers/a.png',
@@ -93,16 +104,19 @@ export async function seedStory(language: string, isActive = true) {
         storyId: id,
         title: 'T',
     })
+
     return id
 }
 
 export async function seedTemplate(language: string) {
     const id = crypto.randomUUID()
+
     await db
         .insert(schema.templates)
         .values({ id, imageUrl: null, isActive: true, order: 1, ...timestamps })
     await db
         .insert(schema.templateTranslations)
         .values({ language, templateId: id, text: 'T' })
+
     return id
 }

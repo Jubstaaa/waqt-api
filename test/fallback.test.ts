@@ -27,6 +27,7 @@ describe('language fallback', () => {
     it('serves English when the requested language has no items', async () => {
         await seedFaq(1, ['en'])
         const body = await (await get('/faqs', tr)).json<ListBody>()
+
         expect(body.data).toMatchObject({
             itemCount: 1,
             requestedLanguage: 'tr',
@@ -38,6 +39,7 @@ describe('language fallback', () => {
     it('keeps the requested language when it has items', async () => {
         await seedFaq(1, ['en', 'tr'])
         const body = await (await get('/faqs', tr)).json<ListBody>()
+
         expect(body.data).toMatchObject({
             itemCount: 1,
             returnedLanguage: 'tr',
@@ -46,6 +48,7 @@ describe('language fallback', () => {
 
     it('reports the requested language when English is empty too', async () => {
         const body = await (await get('/faqs', tr)).json<ListBody>()
+
         expect(body.data).toMatchObject({
             itemCount: 0,
             returnedLanguage: 'tr',
@@ -56,6 +59,7 @@ describe('language fallback', () => {
         await seedFaq(1, ['en', 'tr'])
         const res = await get('/faqs?pageIndex=5', tr)
         const body = await res.json<ListBody>()
+
         expect(body.data).toMatchObject({
             itemCount: 1,
             items: [],
@@ -66,6 +70,7 @@ describe('language fallback', () => {
     it('falls back for stories as well', async () => {
         await seedStory('en')
         const body = await (await get('/stories', tr)).json<ListBody>()
+
         expect(body.data.returnedLanguage).toBe('en')
     })
 
@@ -74,6 +79,7 @@ describe('language fallback', () => {
         const body = await (
             await get(`/religious-stories/${id}`, tr)
         ).json<ItemBody>()
+
         expect(body.data).toMatchObject({
             language: 'en',
             requestedLanguage: 'tr',
@@ -86,17 +92,20 @@ describe('language fallback', () => {
         const body = await (
             await get(`/religious-stories/${id}`, tr)
         ).json<ItemBody>()
+
         expect(body.data.returnedLanguage).toBe('tr')
     })
 
     it('still returns 404 for an unknown id', async () => {
         const res = await get(`/religious-stories/${crypto.randomUUID()}`, tr)
+
         expect(res.status).toBe(404)
     })
 
     it('does not fall back in /config', async () => {
         await seedStory('en')
         const body = await (await get('/config', tr)).json()
+
         expect(body).toMatchObject({ stories: false })
     })
 })

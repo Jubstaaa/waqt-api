@@ -9,6 +9,7 @@ async function requestedLanguage(acceptLanguage?: string) {
         acceptLanguage ? { 'Accept-Language': acceptLanguage } : {}
     )
     const body = await res.json<{ data: { requestedLanguage: string } }>()
+
     return { language: body.data.requestedLanguage, res }
 }
 
@@ -20,16 +21,19 @@ describe('language detection', () => {
         [undefined, 'en'],
     ])('resolves %s to %s', async (header, expected) => {
         const { language } = await requestedLanguage(header)
+
         expect(language).toBe(expected)
     })
 
     it.each(SUPPORTED_LANGUAGES)('serves %s as itself', async code => {
         const { language } = await requestedLanguage(code)
+
         expect(language).toBe(code)
     })
 
     it('does not set a language cookie', async () => {
         const { res } = await requestedLanguage('tr')
+
         expect(res.headers.get('Set-Cookie')).toBeNull()
     })
 })

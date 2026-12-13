@@ -20,12 +20,15 @@ interface OpenApiDocument {
 describe('/openapi.json', () => {
     it('documents the Accept-Language header on every route', async () => {
         const res = await get('/openapi.json')
+
         expect(res.status).toBe(200)
         const doc = await res.json<OpenApiDocument>()
         const operations = Object.values(doc.paths).flatMap(methods =>
             Object.values(methods)
         )
+
         expect(operations.length).toBeGreaterThan(0)
+
         for (const operation of operations) {
             expect(operation.parameters).toContainEqual(
                 expect.objectContaining({
@@ -38,13 +41,16 @@ describe('/openapi.json', () => {
 
     it('reports the package version', async () => {
         const doc = await (await get('/openapi.json')).json<OpenApiDocument>()
+
         expect(doc.info.version).toBe(packageJson.version)
         const root = await (await get('/')).json<{ version: string }>()
+
         expect(root.version).toBe(packageJson.version)
     })
 
     it('describes the story types', async () => {
         const doc = await (await get('/openapi.json')).json<OpenApiDocument>()
+
         expect(
             doc.components.schemas.StoryItem?.properties.type?.description
         ).toBe('0=none, 1=ayah, 2=hadith, 3=dua, 4=lesson, 5=religiousStory')
