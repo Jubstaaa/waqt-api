@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
 import packageJson from '../package.json' with { type: 'json' }
+import { SUPPORTED_LANGUAGES } from '../src/http/language'
 import { get } from './helpers'
 
 interface OpenApiDocument {
     components: {
         schemas: Record<
             string,
-            { properties: Record<string, { description?: string }> }
+            {
+                enum?: string[]
+                properties: Record<string, { description?: string }>
+            }
         >
     }
     info: { version: string }
@@ -54,5 +58,13 @@ describe('/openapi.json', () => {
         expect(
             doc.components.schemas.StoryItem?.properties.type?.description
         ).toBe('0=none, 1=ayah, 2=hadith, 3=dua, 4=lesson, 5=religiousStory')
+    })
+
+    it('publishes the supported languages as the Language schema', async () => {
+        const doc = await (await get('/openapi.json')).json<OpenApiDocument>()
+
+        expect(doc.components.schemas.Language?.enum).toEqual([
+            ...SUPPORTED_LANGUAGES,
+        ])
     })
 })
