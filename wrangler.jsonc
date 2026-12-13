@@ -11,13 +11,6 @@
     "routes": [
         { "pattern": "waqt-api.haccoo.dev/*", "zone_name": "haccoo.dev" },
     ],
-    "ratelimits": [
-        {
-            "name": "RATE_LIMITER",
-            "namespace_id": "7301",
-            "simple": { "limit": 120, "period": 60 },
-        },
-    ],
     "vars": { "MEDIA_BASE_URL": "https://cdn.haccoo.dev" },
     "d1_databases": [
         {
