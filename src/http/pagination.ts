@@ -29,6 +29,7 @@ export function paginate(
 ) {
     const maxPageCount = Math.ceil(totalCount / pageSize)
     const hasNextPage = pageIndex < maxPageCount
+
     return { hasNextPage, itemCount: totalCount, maxPageCount, pageIndex }
 }
 

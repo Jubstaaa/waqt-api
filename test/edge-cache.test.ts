@@ -14,9 +14,11 @@ async function itemCount(path: string, language: string) {
         env,
         ctx
     )
+
     await waitOnExecutionContext(ctx)
     expect(res.headers.get('Vary')).toBe('Accept-Language')
     const body = await res.json<{ data: { itemCount: number } }>()
+
     return body.data.itemCount
 }
 

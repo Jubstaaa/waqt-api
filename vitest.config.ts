@@ -8,6 +8,7 @@ async function worker(cacheAPI: boolean) {
     const migrations = await readD1Migrations(
         path.join(import.meta.dirname, 'drizzle')
     )
+
     return cloudflareTest({
         miniflare: { bindings: { TEST_MIGRATIONS: migrations }, cacheAPI },
         wrangler: { configPath: './wrangler.jsonc' },

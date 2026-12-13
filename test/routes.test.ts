@@ -24,6 +24,7 @@ describe('public routes', () => {
     ])('GET %s matches its response schema', async (path, seed) => {
         await seed()
         const res = await get(path, en)
+
         expect(res.status).toBe(200)
         responseSchema('get', path).parse(await res.json())
     })
@@ -31,12 +32,14 @@ describe('public routes', () => {
     it('GET /religious-stories/{id} matches its response schema', async () => {
         const id = await seedReligiousStory('en')
         const res = await get(`/religious-stories/${id}`, en)
+
         expect(res.status).toBe(200)
         responseSchema('get', '/religious-stories/{id}').parse(await res.json())
     })
 
     it('GET /religious-stories/{id} returns 404 for an unknown id', async () => {
         const res = await get(`/religious-stories/${crypto.randomUUID()}`, en)
+
         expect(res.status).toBe(404)
     })
 
@@ -44,6 +47,7 @@ describe('public routes', () => {
         await seedStory('en')
         await seedTemplate('tr')
         const res = await get('/config', en)
+
         expect(await res.json()).toEqual({
             religiousStories: false,
             stories: true,
@@ -54,6 +58,7 @@ describe('public routes', () => {
     it('GET /config ignores inactive items', async () => {
         await seedStory('en', false)
         const res = await get('/config', en)
+
         expect(await res.json()).toMatchObject({ stories: false })
     })
 })

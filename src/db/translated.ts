@@ -48,10 +48,13 @@ export async function getTranslated<Query extends SQLiteSelect>(
             .limit(1)
 
     const requested = await find(options.language)
+
     if (requested.length > 0 || options.language === DEFAULT_LANGUAGE) {
         return { returnedLanguage: options.language, rows: requested }
     }
+
     const fallback = await find(DEFAULT_LANGUAGE)
+
     return fallback.length > 0
         ? { returnedLanguage: DEFAULT_LANGUAGE, rows: fallback }
         : { returnedLanguage: options.language, rows: requested }
@@ -66,6 +69,7 @@ export async function hasTranslated(
         .innerJoin(source.translations, eq(source.foreignKey, source.parent.id))
         .where(visible(source, source.language))
         .limit(1)
+
     return rows.length > 0
 }
 
@@ -87,13 +91,16 @@ export async function listTranslated<Query extends SQLiteSelect>(
                 .select({ total: count() })
                 .from(options.query().where(where).as('visible')),
         ])
+
         return { items, total: totals[0]?.total ?? 0 }
     }
 
     let returnedLanguage = options.language
     let result = await load(returnedLanguage)
+
     if (result.total === 0 && returnedLanguage !== DEFAULT_LANGUAGE) {
         const fallback = await load(DEFAULT_LANGUAGE)
+
         if (fallback.total > 0) {
             returnedLanguage = DEFAULT_LANGUAGE
             result = fallback

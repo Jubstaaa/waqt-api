@@ -34,7 +34,7 @@
     },
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.10.3",
-        "@jubstaa/config": "^4.2.1",
+        "@jubstaa/config": "^5.0.0",
         "@types/node": "^26.6.11",
         "dependency-cruiser": "^18.8.0",
         "drizzle-kit": "^0.31.10",

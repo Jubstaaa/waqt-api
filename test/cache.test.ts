@@ -16,6 +16,7 @@ describe('http caching', () => {
         '/config',
     ])('GET %s is cacheable and varies by language', async path => {
         const res = await get(path, en)
+
         expect(res.status).toBe(200)
         expect(res.headers.get('Cache-Control')).toBe(CACHE_CONTROL)
         expect(res.headers.get('Vary')?.toLowerCase()).toContain(
@@ -26,6 +27,7 @@ describe('http caching', () => {
     it('caches an item response', async () => {
         const id = await seedReligiousStory('en')
         const res = await get(`/religious-stories/${id}`, en)
+
         expect(res.headers.get('Cache-Control')).toBe(CACHE_CONTROL)
     })
 
@@ -35,6 +37,7 @@ describe('http caching', () => {
             en
         )
         const invalid = await get('/faqs?pageSize=0', en)
+
         expect(notFound.status).toBe(404)
         expect(invalid.status).toBe(400)
         expect(notFound.headers.get('Cache-Control')).toBeNull()
