@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
         with:
             node-version-file: .node-version
 
@@ -80,7 +80,7 @@ jobs:
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
               run: bunx wrangler d1 migrations apply DB --remote
-            - uses: Jubstaaa/deploy-actions/cloudflare@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/cloudflare@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -93,7 +93,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: Jubstaaa/deploy-actions/setup-hurl@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/setup-hurl@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
             - run: hurl --test --retry 10 --retry-interval 6000 smoke.hurl
 
     alert:
@@ -104,7 +104,7 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@c2d64fc49b639925efbf86e91a8be51d53125382 # v8.2.0
+            - uses: Jubstaaa/deploy-actions/deploy-alert@cd6c40551e749c92ca9c7cf37eafa92d69ad476a # v8.5.0
               with:
                   result: ${{ (needs.check.result == 'failure' || needs.deploy.result == 'failure' || needs.smoke.result == 'failure') && 'failure' || needs.deploy.result }}
                   message: Production may still serve the previous version; check the deploy log.
