@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
         with:
             node-version-file: .node-version
 
@@ -80,7 +80,7 @@ jobs:
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
               run: bunx wrangler d1 migrations apply DB --remote
-            - uses: Jubstaaa/deploy-actions/cloudflare@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+            - uses: Jubstaaa/deploy-actions/cloudflare@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
               with:
                   api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -93,7 +93,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: Jubstaaa/deploy-actions/setup-hurl@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+            - uses: Jubstaaa/deploy-actions/setup-hurl@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
             - run: hurl --test --retry 10 --retry-interval 6000 smoke.hurl
 
     alert:
@@ -104,7 +104,7 @@ jobs:
         permissions:
             issues: write
         steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+            - uses: Jubstaaa/deploy-actions/deploy-alert@3324ca42fb1b84713fb9912cfab7cd0a1e5db013 # v8.10.0
               with:
                   result: ${{ (needs.check.result == 'failure' || needs.deploy.result == 'failure' || needs.smoke.result == 'failure') && 'failure' || needs.deploy.result }}
                   message: Production may still serve the previous version; check the deploy log.
