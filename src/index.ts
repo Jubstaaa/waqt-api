@@ -8,6 +8,7 @@ export default withSentry(
         ...sentryOptions,
         dsn: env.SENTRY_DSN,
         environment: 'production',
+        tracesSampleRate: 0.2,
     }),
     app
 )
