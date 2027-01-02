@@ -25,6 +25,9 @@
         "typecheck": "bun run generate && tsc --noEmit && tsc --noEmit -p test",
         "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build"
     },
+    "overrides": {
+        "ws": "^8.23.4"
+    },
     "dependencies": {
         "@hono/zod-openapi": "^1.6.3",
         "@scalar/hono-api-reference": "^0.12.0",
